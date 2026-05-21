@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام تشخيص أمراض النبات الذكي</title>
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        darkGreen: '#010e08',
+                        brandEmerald: '#10b981',
+                        brandLime: '#a3e635',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        
+        /* تأثيرات زجاجية (Glassmorphism) متقدمة */
+        .glass-panel {
+            background: rgba(1, 14, 8, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* إضاءة نيون خفيفة للنصوص والحدود */
+        .neon-glow { text-shadow: 0 0 20px rgba(163, 230, 53, 0.4); }
+        .box-glow { box-shadow: 0 0 40px rgba(16, 185, 129, 0.15); }
+        
+        /* خط المسح الضوئي (Scanner Line) لمنطقة الرفع */
+        .scanner-line {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #a3e635, transparent);
+            box-shadow: 0 0 10px #a3e635;
+            animation: scan 2.5s infinite linear;
+            opacity: 0;
+        }
+        .group:hover .scanner-line { opacity: 1; }
+        @keyframes scan {
+            0% { top: 0; }
+            50% { top: 100%; }
+            100% { top: 0; }
+        }
+
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #010e08; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 4px; }
+    </style>
+</head>
+<body class="text-emerald-50 antialiased min-h-screen relative overflow-x-hidden selection:bg-brandEmerald selection:text-white">
+
+    <!-- الخلفية الاحترافية (صورة طبيعية + غطاء داكن لسهولة القراءة) -->
+    <div class="fixed inset-0 z-[-2]">
+        <img src="https://images.unsplash.com/photo-1536147116438-62679a5e01f2?q=80&w=2070&auto=format&fit=crop" 
+             class="w-full h-full object-cover opacity-60" alt="خلفية نباتات استوائية">
+    </div>
+    <!-- التدرج اللوني الذي يدمج الصورة مع التصميم الداكن -->
+    <div class="fixed inset-0 bg-gradient-to-b from-darkGreen/80 via-darkGreen/90 to-darkGreen z-[-1] backdrop-blur-[2px]"></div>
+
+    <!-- شريط التنقل (Navbar) -->
+    <nav class="sticky top-0 z-50 glass-panel border-b-0 border-emerald-500/20 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-brandEmerald to-brandLime p-2.5 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                    <svg class="w-6 h-6 text-darkGreen" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M16.243 17.657l.707.707M7.757 6.343l.707-.707M14 12a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                </div>
+                <span class="text-2xl font-black tracking-tight text-white">نباتك <span class="text-brandLime neon-glow">AI</span></span>
+            </div>
+            <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-emerald-100/80">
+                <a href="#features" class="hover:text-brandLime transition-colors">قدرات النظام</a>
+                <a href="#diagnose" class="hover:text-brandLime transition-colors">المختبر الذكي</a>
+                <a href="#plants" class="hover:text-brandLime transition-colors">المحاصيل المدعومة</a>
+            </div>
+            <div>
+                <a href="#diagnose" class="bg-brandEmerald hover:bg-emerald-400 text-darkGreen font-bold px-6 py-2.5 rounded-full text-sm transition-all shadow-[0_4px_20px_rgba(16,185,129,0.3)] hover:shadow-[0_6px_25px_rgba(16,185,129,0.5)]">ابدأ الفحص</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- الواجهة الرئيسية (Hero Section) -->
+    <header class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 text-center z-10">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel text-xs text-brandLime font-bold mb-8 border border-brandLime/30">
+            <span class="flex h-2.5 w-2.5 rounded-full bg-brandLime animate-pulse shadow-[0_0_10px_#a3e635]"></span>
+            الجيل الجديد من تكنولوجيا الزراعة الدقيقة
+        </div>
+      <h1 class="text-5xl sm:text-7xl font-black tracking-tight text-white max-w-4xl mx-auto leading-[1.2] mb-8">
+            شخّص <span class=" ">أمراض محصولك</span> بصورة واحدة
+        </h1>
+        <p class="text-lg sm:text-xl text-emerald-100/70 max-w-2xl mx-auto font-light mb-12 leading-relaxed">
+            منظومة ذكاء اصطناعي متطورة تفحص أوراق نباتاتك بدقة مختبرية، لتمنحك التشخيص الفوري والحلول الاستباقية لإنقاذ مزرعتك.
+        </p>
+        <div class="flex flex-wrap justify-center gap-5">
+            <a href="#diagnose" class="bg-gradient-to-r from-brandEmerald to-brandLime text-darkGreen font-black px-10 py-4 rounded-full text-lg shadow-[0_0_30px_rgba(16,185,129,0.3)] hover:shadow-[0_0_50px_rgba(16,185,129,0.5)] hover:-translate-y-1 transition-all flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                افحص نبتتك الآن
+            </a>
+            <a href="#features" class="glass-panel text-white font-bold px-10 py-4 rounded-full text-lg hover:bg-white/10 transition-all flex items-center gap-2">
+                كيف يعمل؟
+            </a>
+        </div>
+    </header>
+
+    <!-- قسم المميزات بكروت زجاجية احترافية -->
+    <section id="features" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 z-10 relative">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- كرت 1 -->
+            <div class="glass-panel p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300 group">
+                <div class="w-14 h-14 rounded-2xl bg-brandEmerald/20 border border-brandEmerald/30 flex items-center justify-center text-brandEmerald mb-6 group-hover:bg-brandEmerald group-hover:text-darkGreen transition-all shadow-lg">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-3">تحليل حي لحظي</h3>
+                <p class="text-emerald-100/60 leading-relaxed font-light">خوارزميات معالجة صور متقدمة تكتشف أدق التغيرات في أنسجة الورقة خلال أجزاء من الثانية.</p>
+            </div>
+            <!-- كرت 2 -->
+            <div class="glass-panel p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300 group">
+                <div class="w-14 h-14 rounded-2xl bg-brandEmerald/20 border border-brandEmerald/30 flex items-center justify-center text-brandEmerald mb-6 group-hover:bg-brandEmerald group-hover:text-darkGreen transition-all shadow-lg">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-3">دقة الذكاء الاصطناعي</h3>
+                <p class="text-emerald-100/60 leading-relaxed font-light">مدرب على قاعدة بيانات تضم مئات الآلاف من الصور الموثقة علمياً لضمان موثوقية التشخيص.</p>
+            </div>
+            <!-- كرت 3 -->
+            <div class="glass-panel p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300 group">
+                <div class="w-14 h-14 rounded-2xl bg-brandEmerald/20 border border-brandEmerald/30 flex items-center justify-center text-brandEmerald mb-6 group-hover:bg-brandEmerald group-hover:text-darkGreen transition-all shadow-lg">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-3">تقارير شاملة</h3>
+                <p class="text-emerald-100/60 leading-relaxed font-light">لا نكتفي بالتشخيص، بل نقدم لك نسبة التأكد وحالة النبتة بوضوح لاتخاذ الإجراء الصحيح.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم أداة التشخيص التفاعلي (المختبر) -->
+    <section id="diagnose" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-20 z-10 relative">
+        <div class="glass-panel rounded-[2rem] p-8 sm:p-12 box-glow relative overflow-hidden">
+            <!-- شكل زخرفي دائري بالخلفية -->
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-brandEmerald/20 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-brandLime/10 rounded-full blur-3xl"></div>
+
+            <div class="text-center mb-10 relative z-10">
+                <h2 class="text-3xl font-black text-white mb-3">مختبر الفحص الذكي</h2>
+                <p class="text-emerald-100/50">قم بتصوير الورقة المصابة بوضوح أو ارفع صورة من الاستوديو</p>
+            </div>
+
+            <!-- منطقة الرفع (Upload Card) -->
+            <div class="relative z-10 rounded-2xl bg-darkGreen/50 border-2 border-dashed border-brandEmerald/30 hover:border-brandLime p-10 text-center cursor-pointer transition-all duration-300 group" id="uploadCard">
+                <div class="scanner-line"></div>
+                
+                <div class="w-20 h-20 rounded-full bg-brandEmerald/10 text-brandEmerald flex items-center justify-center mx-auto mb-6 group-hover:scale-110 group-hover:bg-brandEmerald group-hover:text-darkGreen transition-all duration-500 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
+                </div>
+                
+                <h3 class="text-xl font-bold text-white mb-2">اسحب الصورة أو اضغط هنا</h3>
+                <p class="text-emerald-100/40 text-sm mb-6">صور عالية الجودة (JPG, PNG) تعطي نتائج أدق</p>
+                
+                <button class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold px-8 py-3 rounded-xl transition-all" onclick="document.getElementById('fileInput').click()">تصفح الملفات</button>
+                <input type="file" id="fileInput" accept="image/*" class="hidden">
+            </div>
+
+            <!-- معاينة الصورة -->
+            <div class="hidden mt-8 animate-fade-in relative z-10" id="previewSection">
+                <div class="glass-panel p-4 rounded-2xl flex items-center gap-5">
+                    <img class="w-24 h-24 rounded-xl object-cover border border-brandEmerald/40 shadow-lg" id="previewImg" src="" alt="معاينة">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-lg font-bold text-white truncate" id="previewName"></p>
+                        <p class="text-sm text-brandLime font-medium mt-1" id="previewSize"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- زر التحليل -->
+            <button id="analyzeBtn" onclick="analyze()" class="hidden w-full mt-8 p-4 bg-gradient-to-r from-brandEmerald to-brandLime text-darkGreen font-black text-xl rounded-2xl shadow-[0_4px_25px_rgba(16,185,129,0.4)] hover:shadow-[0_6px_35px_rgba(16,185,129,0.6)] hover:-translate-y-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed relative z-10">
+                <span class="flex items-center justify-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    بدء المعالجة بالذكاء الاصطناعي
+                </span>
+            </button>
+
+            <!-- جاري التحميل -->
+            <div class="hidden text-center p-10 mt-8 glass-panel rounded-2xl relative z-10" id="loading">
+                <div class="relative w-16 h-16 mx-auto mb-6">
+                    <div class="absolute inset-0 border-4 border-brandEmerald/20 rounded-full"></div>
+                    <div class="absolute inset-0 border-4 border-brandLime rounded-full border-t-transparent animate-spin"></div>
+                </div>
+                <p class="text-lg text-white font-bold animate-pulse">يتم الآن فحص الأنسجة ومطابقة البيانات...</p>
+                <p class="text-sm text-emerald-100/50 mt-2">قد يستغرق الأمر لحظات</p>
+            </div>
+
+            <!-- كرت النتيجة -->
+            <div class="hidden mt-8 p-8 rounded-2xl glass-panel relative overflow-hidden transition-all duration-500 z-10" id="resultCard">
+                <div class="flex items-center gap-5 mb-8">
+                    <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-inner border" id="statusIconContainer"></div>
+                    <div>
+                        <p class="text-sm font-bold tracking-widest uppercase mb-1" id="statusLabel"></p>
+                        <p class="text-2xl sm:text-3xl font-black text-white" id="diseaseName"></p>
+                    </div>
+                </div>
+                
+                <div class="glass-panel bg-black/20 p-5 rounded-xl border-0">
+                    <div class="flex justify-between items-end mb-3">
+                        <span class="text-sm text-emerald-100/70 font-medium">مؤشر الثقة والمطابقة</span>
+                        <span class="text-3xl font-black text-white" id="confValue">0%</span>
+                    </div>
+                    <div class="h-3 bg-darkGreen rounded-full overflow-hidden p-[1px] border border-white/5">
+                        <div class="h-full rounded-full transition-all duration-1000 ease-out relative" id="confBar" style="width: 0%;">
+                            <div class="absolute inset-0 bg-white/20 w-full h-full animate-[scan_2s_ease-in-out_infinite]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden mt-5 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300 text-sm items-center gap-3" id="warningLow">
+                    <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <span>الصورة غير واضحة بما يكفي. التقط صورة أقرب للمنطقة المصابة في إضاءة جيدة.</span>
+                </div>
+
+                <button class="mt-8 w-full py-4 glass-panel hover:bg-white/10 text-white font-bold rounded-xl transition-all flex justify-center items-center gap-2" onclick="reset()">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    إجراء فحص جديد
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم المحاصيل المدمجة مع صور حقيقية -->
+    <section id="plants" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center z-10 relative border-t border-emerald-500/20">
+        <h2 class="text-2xl font-black text-white mb-2">الأنظمة المدعومة حالياً</h2>
+        <p class="text-emerald-100/50 text-sm mb-10">نعمل باستمرار على تدريب الذكاء الاصطناعي ليدعم محاصيل أكثر</p>
+        
+        <div class="flex flex-wrap justify-center gap-6">
+            <!-- الفلفل -->
+            <div class="glass-panel p-2 pr-6 rounded-full flex items-center gap-4 hover:border-brandLime transition-all cursor-default">
+                <span class="text-lg font-bold text-white">الفلفل الرومي</span>
+                <img src="https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=100&h=100&fit=crop" class="w-12 h-12 rounded-full border-2 border-brandEmerald object-cover shadow-lg" alt="فلفل">
+            </div>
+            <!-- الطماطم -->
+            <div class="glass-panel p-2 pr-6 rounded-full flex items-center gap-4 hover:border-brandLime transition-all cursor-default">
+                <span class="text-lg font-bold text-white">الطماطم</span>
+                <img src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=100&h=100&fit=crop" class="w-12 h-12 rounded-full border-2 border-brandEmerald object-cover shadow-lg" alt="طماطم">
+            </div>
+            <!-- البطاطس -->
+            <div class="glass-panel p-2 pr-6 rounded-full flex items-center gap-4 hover:border-brandLime transition-all cursor-default">
+                <span class="text-lg font-bold text-white">البطاطس</span>
+                <img src="https://images.unsplash.com/photo-1518977622024-58cb0af78dd2?w=100&h=100&fit=crop" class="w-12 h-12 rounded-full border-2 border-brandEmerald object-cover shadow-lg" alt="بطاطس">
+            </div>
+        </div>
+    </section>
+
+    <!-- الفوتر -->
+    <footer class="border-t border-emerald-500/20 bg-darkGreen/90 backdrop-blur-md mt-10">
+        <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-emerald-100/50">
+            <div class="flex items-center gap-2 font-bold text-emerald-100/70">
+               
+                تم التطوير لخدمة القطاع الزراعي
+            </div>
+            <p>© 2026 جميع الحقوق محفوظة لنظام نباتك AI.</p>
+        </div>
+    </footer>
+
+    <!-- سكريبت التفاعل -->
+    <script>
+        let selectedFile = null;
+
+        const uploadCard = document.getElementById('uploadCard');
+        const fileInput  = document.getElementById('fileInput');
+
+        // تأثيرات السحب والإفلات
+        uploadCard.addEventListener('dragover', e => { 
+            e.preventDefault(); 
+            uploadCard.classList.add('border-brandLime', 'bg-brandEmerald/10'); 
+        });
+        uploadCard.addEventListener('dragleave', () => {
+            uploadCard.classList.remove('border-brandLime', 'bg-brandEmerald/10');
+        });
+        uploadCard.addEventListener('drop', e => {
+            e.preventDefault();
+            uploadCard.classList.remove('border-brandLime', 'bg-brandEmerald/10');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) handleFile(file);
+        });
+        
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files[0]) handleFile(fileInput.files[0]);
+        });
+
+        function handleFile(file) {
+            selectedFile = file;
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('previewName').textContent = file.name;
+                document.getElementById('previewSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+                
+                document.getElementById('previewSection').classList.remove('hidden');
+                document.getElementById('analyzeBtn').classList.remove('hidden');
+                document.getElementById('resultCard').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function analyze() {
+            if (!selectedFile) return;
+
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('resultCard').classList.add('hidden');
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                // استدعاء الـ API (تأكد من مسار السيرفر لديك)
+                const res = await fetch('/predict', { method: 'POST', body: formData });
+                const data = await res.json();
+                showResult(data);
+            } catch (err) {
+                alert('عذراً، لا يمكن الاتصال بخادم الذكاء الاصطناعي الآن. تأكد من تشغيل الـ Backend.');
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('analyzeBtn').disabled = false;
+            }
+        }
+
+        function showResult(data) {
+            const card = document.getElementById('resultCard');
+            const iconContainer = document.getElementById('statusIconContainer');
+            const statusLabel = document.getElementById('statusLabel');
+            const confBar = document.getElementById('confBar');
+            
+            card.classList.remove('hidden');
+            
+            // تصميم النتيجة بناءً على الحالة
+            if (data.is_healthy) {
+                card.className = "mt-8 p-8 rounded-2xl glass-panel border border-brandEmerald/50 relative overflow-hidden transition-all duration-500 z-10 shadow-[0_0_30px_rgba(16,185,129,0.2)]";
+                iconContainer.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-inner border border-brandEmerald/40 bg-brandEmerald/20 text-brandLime";
+                iconContainer.innerHTML = `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+                statusLabel.textContent = "نتيجة الفحص: نبتة سليمة تماماً";
+                statusLabel.className = "text-sm font-bold tracking-widest uppercase mb-1 text-brandLime neon-glow";
+                confBar.className = "h-full rounded-full transition-all duration-1000 ease-out bg-gradient-to-r from-brandEmerald to-brandLime relative";
+            } else {
+                card.className = "mt-8 p-8 rounded-2xl glass-panel border border-rose-500/50 relative overflow-hidden transition-all duration-500 z-10 shadow-[0_0_30px_rgba(244,63,94,0.2)]";
+                iconContainer.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-inner border border-rose-500/40 bg-rose-500/20 text-rose-400";
+                iconContainer.innerHTML = `<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+                statusLabel.textContent = "إنذار: تم رصد إصابة";
+                statusLabel.className = "text-sm font-bold tracking-widest uppercase mb-1 text-rose-400";
+                confBar.className = "h-full rounded-full transition-all duration-1000 ease-out bg-gradient-to-r from-rose-600 to-orange-400 relative";
+            }
+
+            document.getElementById('diseaseName').textContent = data.disease;
+            document.getElementById('confValue').textContent = data.confidence + '%';
+
+            const warningEl = document.getElementById('warningLow');
+            if (data.confidence < 70) {
+                warningEl.classList.remove('hidden');
+                warningEl.classList.add('flex');
+            } else {
+                warningEl.classList.add('hidden');
+            }
+
+            // تفعيل الـ Animation لشريط النسبة
+            setTimeout(() => {
+                confBar.style.width = data.confidence + '%';
+            }, 100);
+        }
+
+        function reset() {
+            selectedFile = null;
+            fileInput.value = '';
+            document.getElementById('previewSection').classList.add('hidden');
+            document.getElementById('analyzeBtn').classList.add('hidden');
+            document.getElementById('resultCard').classList.add('hidden');
+            document.getElementById('confBar').style.width = '0%';
+        }
+    </script>
+</body>
+</html>
